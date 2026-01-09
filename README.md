@@ -1,4 +1,4 @@
-# Sign-In Page Mini Project
+# Sign-In Page 
 
 A beautiful, responsive sign-in page built with HTML, CSS, and JavaScript. Features modern UI design, form validation, and interactive elements.
 
@@ -23,7 +23,7 @@ A beautiful, responsive sign-in page built with HTML, CSS, and JavaScript. Featu
 ## 📁 Project Structure
 
 ```
-signin-mini-project/
+signin
 ├── index.html          # Sign-in page
 ├── styles.css          # Shared styles for all pages
 ├── script.js           # Sign-in page JavaScript
@@ -171,3 +171,4 @@ Feel free to fork this project and submit pull requests for any improvements!
 ---
 
 **Happy Coding! 🎉**
+
