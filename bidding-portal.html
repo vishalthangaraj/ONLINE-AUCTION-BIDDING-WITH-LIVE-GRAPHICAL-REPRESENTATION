@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Bidding Portal - Online Auction System</title>
+    <link rel="stylesheet" href="bidding-portal.css">
+</head>
+<body>
+    <div class="bidding-container">
+        <!-- Header -->
+        <header class="bidding-header">
+            <div class="header-content">
+                <button class="back-btn" onclick="goBack()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z"/>
+                    </svg>
+                    Back to Dashboard
+                </button>
+                <div class="header-title">
+                    <h1>🛒 Bidding Portal</h1>
+                    <p>Browse and bid on products from other users</p>
+                </div>
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <div class="user-details">
+                        <span id="userName">User</span>
+                        <span id="userEmail">user@example.com</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Search and Filter Section -->
+        <div class="search-filter-section">
+            <div class="search-container">
+                <div class="search-bar">
+                    <input type="text" id="productSearch" placeholder="Search products..." onkeyup="searchProducts()">
+                    <button class="search-btn" onclick="searchProducts()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14L20.5,19.79L19.08,21.21L13.33,15.44C12.15,16.41 10.64,17 9,17A6.5,6.5 0 0,1 2.5,10.5A6.5,6.5 0 0,1 9,3M9,5A4.5,4.5 0 0,0 4.5,10.5A4.5,4.5 0 0,0 9,15A4.5,4.5 0 0,0 13.5,10.5A4.5,4.5 0 0,0 9,5Z"/>
+                        </svg>
+                    </button>
+                </div>
+                
+                <div class="filter-controls">
+                    <select id="categoryFilter" onchange="filterProducts()">
+                        <option value="">All Categories</option>
+                        <option value="electronics">Electronics</option>
+                        <option value="art">Art & Collectibles</option>
+                        <option value="cars">Cars & Vehicles</option>
+                        <option value="jewelry">Jewelry & Watches</option>
+                        <option value="fashion">Fashion & Accessories</option>
+                        <option value="home">Home & Garden</option>
+                        <option value="sports">Sports & Recreation</option>
+                        <option value="books">Books & Media</option>
+                        <option value="antiques">Antiques</option>
+                        <option value="other">Other</option>
+                    </select>
+                    
+                    <select id="sortFilter" onchange="sortProducts()">
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="price-high">Price: High to Low</option>
+                        <option value="ending-soon">Ending Soon</option>
+                    </select>
+                    
+                    <button class="refresh-btn" onclick="loadBiddingProducts()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z"/>
+                        </svg>
+                        Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Grid -->
+        <main class="products-section">
+            <div class="products-grid" id="productsGrid">
+                <!-- Loading Spinner -->
+                <div class="loading-spinner" id="loadingSpinner">
+                    <div class="spinner"></div>
+                    <p>Loading products...</p>
+                </div>
+            </div>
+            
+            <!-- No Products Message -->
+            <div class="no-products" id="noProducts" style="display: none;">
+                <div class="no-products-icon">🛒</div>
+                <h3>No Products Available</h3>
+                <p>There are no products available for bidding at the moment.</p>
+                <button class="refresh-btn" onclick="loadBiddingProducts()">Refresh</button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Bid Modal -->
+    <div id="bidModal" class="bid-modal" style="display: none;">
+        <div class="bid-modal-content">
+            <div class="bid-modal-header">
+                <h3>Place a Bid</h3>
+                <button class="close-modal" onclick="closeBidModal()">&times;</button>
+            </div>
+            <div class="bid-modal-body">
+                <div class="product-info" id="modalProductInfo">
+                    <!-- Product info will be populated here -->
+                </div>
+                <form class="bid-form" id="bidForm">
+                    <div class="bid-form-group">
+                        <label for="bidAmount">Your Bid Amount ($)</label>
+                        <input type="number" id="bidAmount" name="bidAmount" step="0.01" required>
+                    </div>
+                    <div class="bid-modal-footer">
+                        <button type="button" class="bid-modal-btn secondary" onclick="closeBidModal()">Cancel</button>
+                        <button type="submit" class="bid-modal-btn primary">Place Bid</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="bidding-portal.js"></script>
+</body>
+</html>

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Property Import - Online Auction</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="property-import.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/exif-js@2.3.0/exif.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="form-header">
+            <button class="back-btn" onclick="goBack()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z"/>
+                </svg>
+                Back to Dashboard
+            </button>
+            <h1>🏠 Property Import</h1>
+            <p>Import and manage property data for auction</p>
+        </div>
+
+        <form class="property-form" id="propertyForm">
+            <!-- Property Title & Description -->
+            <div class="form-section">
+                <h4>🏠 Property Title & Description</h4>
+                <div class="form-row">
+                    <div class="form-group full-width">
+                        <label for="propertyTitle">Property Title *</label>
+                        <input type="text" id="propertyTitle" name="propertyTitle" required 
+                               placeholder="e.g., '2BHK Apartment in Coimbatore City Center'">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group full-width">
+                        <label for="propertyDescription">Brief Description, Amenities & Highlights *</label>
+                        <textarea id="propertyDescription" name="propertyDescription" rows="4" required 
+                                  placeholder="Describe the property, amenities, and key highlights..."></textarea>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="propertyType">Property Type *</label>
+                        <select id="propertyType" name="propertyType" required>
+                            <option value="">Select Property Type</option>
+                            <option value="house">House</option>
+                            <option value="apartment">Apartment</option>
+                            <option value="land">Land</option>
+                            <option value="commercial">Commercial</option>
+                            <option value="villa">Villa</option>
+                            <option value="condo">Condo</option>
+                            <option value="townhouse">Townhouse</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="bedrooms">Bedrooms</label>
+                        <input type="number" id="bedrooms" name="bedrooms" min="0" placeholder="e.g., 2">
+                    </div>
+                    <div class="form-group">
+                        <label for="bathrooms">Bathrooms</label>
+                        <input type="number" id="bathrooms" name="bathrooms" min="0" step="0.5" placeholder="e.g., 2">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Location Information -->
+            <div class="form-section">
+                <h4>📍 Location Information</h4>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="address">Address *</label>
+                        <input type="text" id="address" name="address" required 
+                               placeholder="Street address">
+                    </div>
+                    <div class="form-group">
+                        <label for="city">City *</label>
+                        <input type="text" id="city" name="city" required 
+                               placeholder="City">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="state">State *</label>
+                        <input type="text" id="state" name="state" required 
+                               placeholder="State">
+                    </div>
+                    <div class="form-group">
+                        <label for="zipCode">ZIP Code *</label>
+                        <input type="text" id="zipCode" name="zipCode" required 
+                               placeholder="ZIP Code">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="latitude">Latitude</label>
+                        <input type="number" id="latitude" name="latitude" step="any" 
+                               placeholder="Auto-filled from GPS">
+                    </div>
+                    <div class="form-group">
+                        <label for="longitude">Longitude</label>
+                        <input type="number" id="longitude" name="longitude" step="any" 
+                               placeholder="Auto-filled from GPS">
+                    </div>
+                </div>
+                
+                <!-- Map Integration -->
+                <div class="map-section">
+                    <label>Location Map (Click to set coordinates)</label>
+                    <div id="map" class="map-container"></div>
+                    <button type="button" class="map-btn" onclick="getCurrentLocation()">
+                        📍 Use Current Location
+                    </button>
+                </div>
+            </div>
+
+            <!-- Property Images & Videos -->
+            <div class="form-section">
+                <h4>📸 Property Images & Videos</h4>
+                <div class="image-upload-area">
+                    <input type="file" id="propertyImages" name="propertyImages" multiple accept="image/*" style="display: none;">
+                    <div class="upload-zone" onclick="document.getElementById('propertyImages').click()">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+                        </svg>
+                        <p>Click to upload property images</p>
+                        <span>JPEG/PNG with GPS metadata preferred</span>
+                    </div>
+                    <div id="imagePreview" class="image-preview"></div>
+                </div>
+                
+                <!-- Video Upload -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="propertyVideo">Property Video (Optional)</label>
+                        <input type="file" id="propertyVideo" name="propertyVideo" accept="video/*">
+                        <small>MP4 format recommended</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ownership Details -->
+            <div class="form-section">
+                <h4>👤 Ownership Details</h4>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="ownerName">Owner Name *</label>
+                        <input type="text" id="ownerName" name="ownerName" required 
+                               placeholder="Property owner name">
+                    </div>
+                    <div class="form-group">
+                        <label for="ownerContact">Contact Number *</label>
+                        <input type="tel" id="ownerContact" name="ownerContact" required 
+                               placeholder="Phone number">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="ownerEmail">Contact Email *</label>
+                        <input type="email" id="ownerEmail" name="ownerEmail" required 
+                               placeholder="Email address">
+                    </div>
+                    <div class="form-group">
+                        <label for="verificationId">Verification ID (Optional)</label>
+                        <input type="text" id="verificationId" name="verificationId" 
+                               placeholder="Aadhar, PAN, etc.">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Auction Details -->
+            <div class="form-section">
+                <h4>⏱️ Auction Details</h4>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="startingBid">Starting Bid Amount *</label>
+                        <input type="number" id="startingBid" name="startingBid" min="0" step="0.01" required 
+                               placeholder="Starting bid amount">
+                    </div>
+                    <div class="form-group">
+                        <label for="minIncrement">Minimum Increment *</label>
+                        <input type="number" id="minIncrement" name="minIncrement" min="0" step="0.01" required 
+                               placeholder="Minimum bid increment">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="auctionStartTime">Auction Start Time *</label>
+                        <input type="datetime-local" id="auctionStartTime" name="auctionStartTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="auctionEndTime">Auction End Time *</label>
+                        <input type="datetime-local" id="auctionEndTime" name="auctionEndTime" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="reservePrice">Reserve Price (Optional)</label>
+                        <input type="number" id="reservePrice" name="reservePrice" min="0" step="0.01" 
+                               placeholder="Minimum price to sell">
+                    </div>
+                    <div class="form-group">
+                        <label for="propertyStatus">Property Status *</label>
+                        <select id="propertyStatus" name="propertyStatus" required>
+                            <option value="active">Active</option>
+                            <option value="upcoming">Upcoming</option>
+                            <option value="sold">Sold</option>
+                            <option value="withdrawn">Withdrawn</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Property Details -->
+            <div class="form-section">
+                <h4>🏡 Additional Property Details</h4>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="builtYear">Year Built</label>
+                        <input type="number" id="builtYear" name="builtYear" min="1800" max="2024" 
+                               placeholder="Year of construction">
+                    </div>
+                    <div class="form-group">
+                        <label for="propertySize">Property Size (sq ft)</label>
+                        <input type="number" id="propertySize" name="propertySize" min="0" 
+                               placeholder="Total area in square feet">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="parking">Parking Spaces</label>
+                        <input type="number" id="parking" name="parking" min="0" 
+                               placeholder="Number of parking spaces">
+                    </div>
+                    <div class="form-group">
+                        <label for="furnishing">Furnishing Status</label>
+                        <select id="furnishing" name="furnishing">
+                            <option value="">Select Status</option>
+                            <option value="furnished">Furnished</option>
+                            <option value="semi-furnished">Semi-Furnished</option>
+                            <option value="unfurnished">Unfurnished</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit Buttons -->
+            <div class="form-actions">
+                <button type="submit" class="submit-btn">Create Property Listing</button>
+                <button type="button" class="preview-btn" onclick="previewProperty()">Preview Property</button>
+                <button type="button" class="save-draft-btn" onclick="saveDraft()">Save as Draft</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Property Preview Modal -->
+    <div id="propertyPreviewModal" class="property-preview" style="display: none;">
+        <div class="preview-content">
+            <div class="preview-header">
+                <h3>Property Preview</h3>
+                <button class="close-preview" onclick="closePreview()">×</button>
+            </div>
+            <div id="previewContent"></div>
+        </div>
+    </div>
+
+    <script src="property-import.js"></script>
+</body>
+</html>
+
+
+
